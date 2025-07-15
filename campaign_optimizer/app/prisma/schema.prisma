@@ -1,0 +1,592 @@
+
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/campaign_optimizer/app/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+// Enhanced Partner/Client management with hierarchy support
+model Partner {
+    id          String   @id @default(cuid())
+    name        String   @unique
+    displayName String?
+    industry    String?
+    tier        String?  // Enterprise, Premium, Standard
+    
+    // Enhanced flexible data support
+    vertical        String?  // Default vertical for this partner
+    transactionType String?  // Default transaction type
+    
+    // Configuration
+    defaultTargetCpa     Decimal?
+    cpaTargetsByCoverage Json?
+    businessThresholds   Json?
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    uploads       Upload[]
+    campaigns     Campaign[]
+    
+    @@map("partners")
+}
+
+// Campaign hierarchy: Partner → Campaign → Ad Group → Creative
+model Campaign {
+    id                    String   @id @default(cuid())
+    partnerId            String
+    name                 String
+    campaignType         String?  // Brand, Generic, Competitor, etc.
+    vertical             String   // Health, Medicare, Life, Auto, Home
+    transactionType      String   // Leads, Calls, Clicks, Redirects
+    
+    // Campaign configuration
+    targetCpa            Decimal?
+    budget               Decimal?
+    startDate            DateTime?
+    endDate              DateTime?
+    status               String   @default("active") // active, paused, ended
+    
+    // Performance tracking
+    totalSpend           Decimal  @default(0)
+    totalConversions     Int      @default(0)
+    currentCpa           Decimal?
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    partner     Partner     @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+    adGroups    AdGroup[]
+    
+    @@index([partnerId])
+    @@index([vertical])
+    @@index([status])
+    @@map("campaigns")
+}
+
+// Ad Group level in hierarchy
+model AdGroup {
+    id                String   @id @default(cuid())
+    campaignId        String
+    name              String
+    adGroupType       String?
+    
+    // Targeting
+    targetAudience    String?
+    deviceTargeting   String[]
+    geoTargeting      String[]
+    
+    // Performance
+    bidAmount         Decimal?
+    currentCpa        Decimal?
+    conversionRate    Decimal?
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    campaign      Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+    creatives     Creative[]
+    
+    @@index([campaignId])
+    @@map("ad_groups")
+}
+
+// Creative level in hierarchy
+model Creative {
+    id            String   @id @default(cuid())
+    adGroupId     String
+    name          String
+    creativeType  String   // Text, Image, Video, Native
+    
+    // Creative content
+    headline      String?
+    description   String?
+    landingPage   String?
+    imageUrl      String?
+    
+    // Performance
+    clickThroughRate Decimal?
+    conversionRate   Decimal?
+    currentCpa       Decimal?
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    adGroup       AdGroup       @relation(fields: [adGroupId], references: [id], onDelete: Cascade)
+    
+    @@index([adGroupId])
+    @@map("creatives")
+}
+
+// Enhanced file upload tracking with intelligent pre-configuration
+model Upload {
+    id                String   @id @default(cuid())
+    filename          String
+    originalName      String
+    originalPath      String?  // Enhanced: original file path for flexible uploads
+    fileSize          Int
+    status            String   @default("pending") // pending, processing, completed, failed
+    partnerId         String
+    uploadedAt        DateTime @default(now())
+    processedAt       DateTime?
+    
+    // Enhanced metadata for flexible data support
+    totalRows         Int?
+    validRows         Int?
+    errorCount        Int?
+    qualityScore      Decimal? // 0-100 data quality score
+    rowCount          Int?     // Enhanced: explicit row count field
+    
+    // Auto-configuration results
+    detectedStructure Json?    // Auto-detected hierarchy and field types
+    columnMapping     Json?    // Intelligent field mapping
+    dataProfile       Json?    // Statistical profile of data
+    
+    // Configuration metadata
+    targetCpa                Decimal?
+    cpaTargetsByCoverage    Json?
+    vertical                String?
+    transactionType         String?
+    
+    // Data lineage
+    uploadUser              String?
+    uploadSource            String?
+    dataSourceValidation    Json?
+    
+    // Enhanced flexible analysis support
+    analysisResults         Json?    // Enhanced: flexible analysis results storage
+    uploadDate             DateTime? // Enhanced: additional date tracking
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    partner           Partner             @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+    campaignData      CampaignData[]
+    analyses          Analysis[]
+    qualityReports    DataQualityReport[]
+    
+    @@index([partnerId])
+    @@index([status])
+    @@index([uploadedAt])
+    @@map("uploads")
+}
+
+// Comprehensive campaign data storage with ALL required fields
+model CampaignData {
+    id       String   @id @default(cuid())
+    uploadId String
+    
+    // Core required fields with ALL date options
+    date                    DateTime            // date (primary field for intelligent mapping)
+    dateEt                  DateTime?           // date_et (legacy support)
+    datePlatform            DateTime?           // date_platform (secondary)
+    timestampEt             DateTime?           // timestamp_et
+    revenue                 Decimal             // revenue
+    volume                  Int       @default(1) // volume
+    conversions             Int       @default(0) // Enhanced: explicit conversions field
+    sale                    Int       @default(0) // sale/conversions - primary success metric
+    
+    // Temporal dimensions
+    yearWeek                String?             // year_week
+    yearMonth               String?             // year_month
+    hour                    Int?                // hour
+    weekday                 String?             // weekday
+    
+    // Core business fields
+    vertical                String?             // vertical
+    transactionType         String?             // transaction_type
+    transactionSubType      String?             // transaction_sub_type (ADDED)
+    originVertical          String?             // origin_vertical
+    
+    // Placement and channel information
+    placement               String?             // placement
+    channel                 String?             // channel
+    landingPage             String?             // landing_page
+    
+    // Geographic
+    state                   String?             // state
+    
+    // Marketing attribution
+    subId                   String?             // sub_id
+    mediaType               String?             // media_type
+    advertisingSource       String?             // advertising_source
+    adSource                String?             // ad_source (ADDED)
+    
+    // User identification & Transaction identifiers (mutually exclusive with volume)
+    transactionId           String?             // transaction_id (ADDED)
+    userId                  String?             // user_id
+    sessionId               String?             // session_id
+    advertiserClickId       String?             // advertiser_click_id
+    phoneNumber             String?             // phone_number (ADDED)
+    email                   String?             // email (ADDED)
+    trustedFormId           String?             // trusted_form_id (ADDED)
+    jornayaId               String?             // jornaya_id (ADDED)
+    ipAddress               String?             // ip_address (ADDED)
+    
+    // Demographics (ENHANCED)
+    age                     Decimal?            // age
+    ageGroup                String?             // age_group (demographic grouping)
+    gender                  String?             // gender
+    householdIncome         String?             // household_income (ADDED)
+    householdSize           String?             // household_size (ADDED)
+    
+    // Campaign hierarchy
+    partnerCampaign         String?             // partner_campaign
+    carrierName             String?             // carrier_name
+    campaignName            String?             // campaign_name
+    
+    // Device and technical
+    deviceType              String?             // device_type
+    userAgent               String?             // user_agent
+    browser                 String?             // browser
+    operatingSystem         String?             // operating_system
+    
+    // Data source tracking
+    dataSource              String?             // data_source
+    callId                  String?             // call_id
+    
+    // Marketing details (ENHANCED)
+    marketingAngle          String?             // marketing_angle
+    leadId                  String?             // lead_id
+    keywordBucketGrouping   String?             // keyword_bucket_grouping (ADDED)
+    
+    // Coverage and business (ENHANCED)
+    coverageType            String?             // coverage_type
+    trafficType             String?             // traffic_type
+    internalChannel         String?             // internal_channel
+    requestedLifeInsuranceAmount Decimal?      // requested_life_insurance_amount (ADDED)
+    
+    // Account structure
+    salesforceAccountName   String?             // salesforce_account_name
+    adGroupId               String?             // ad_group_id
+    keyword                 String?             // keyword
+    marketingAccountId      String?             // marketing_account_id
+    marketingCampaignId     String?             // marketing_campaign_id
+    
+    // Disposition tracking (ALL 5 STAGES)
+    disposSale              Int       @default(0) // dispo_sale (value: 1)
+    disposInvalid           Int       @default(0) // dispo_invalid (value: -1)
+    disposContacted         Int       @default(0) // dispo_contacted (value: 0.2)
+    disposActive            Int       @default(0) // dispo_active (value: 0) (ADDED)
+    disposQuoted            Int       @default(0) // dispo_quoted (value: 0.5)
+    disposStatus            String?             // dispo_status
+    
+    // Data lineage
+    uploadDate              DateTime?           // upload_date
+    uploadUser              String?             // upload_user
+    
+    // Calculated/derived fields
+    salesConversions        Int       @default(0) // disposSale + any other sales
+    totalDispositions       Int       @default(0) // Sum of all dispositions
+    conversionRate          Decimal?            // Calculated conversion rate
+    cpa                     Decimal?            // Calculated CPA
+    
+    // Additional flexible storage for enhanced data types
+    otherDimensions         Json?               // Any additional custom fields
+    additionalData          Json?               // Enhanced: flexible storage for various campaign types
+    
+    // Enhanced flexible campaign fields
+    campaignId              String?             // Enhanced: flexible campaign reference
+    source                  String?             // Enhanced: flexible source field
+    
+    // Performance tracking
+    qualityScore            Decimal?            // Row-level quality score
+    
+    createdAt DateTime @default(now())
+    
+    // Hierarchy relations (removed for simplicity - can be rebuilt through data analysis)
+    
+    // Core relation
+    upload Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+    
+    // Strategic indexes for multi-dimensional analysis (ENHANCED with ALL new fields)
+    @@index([uploadId])
+    @@index([date])                              // Primary date field for intelligent mapping
+    @@index([dateEt])                            // Legacy date field support
+    @@index([datePlatform])                      // Secondary date field
+    @@index([state])
+    @@index([advertisingSource])
+    @@index([adSource])                          // NEW: index on ad source
+    @@index([source])                            // Enhanced: index on flexible source field
+    @@index([marketingAngle])
+    @@index([keyword])
+    @@index([keywordBucketGrouping])             // NEW: index on keyword grouping
+    @@index([hour, weekday])
+    @@index([vertical, transactionType])
+    @@index([transactionSubType])                // NEW: index on transaction sub type
+    @@index([salesforceAccountName])
+    @@index([campaignName])
+    @@index([campaignId])                        // Enhanced: index on flexible campaign field
+    @@index([disposSale])
+    @@index([disposActive])                      // NEW: index on active dispo stage
+    @@index([conversions])                       // Enhanced: index on conversions field
+    @@index([age])
+    @@index([householdIncome])                   // NEW: index on household income
+    @@index([deviceType])
+    @@index([landingPage])
+    @@index([transactionId])                     // NEW: index on transaction ID
+    @@index([phoneNumber])                       // NEW: index on phone number
+    @@index([email])                             // NEW: index on email
+    @@index([userId])                            // Enhanced: index on user ID
+    @@index([sessionId])                         // Enhanced: index on session ID
+    @@index([coverageType])                      // Enhanced: index on coverage type
+    @@index([trafficType])                       // Enhanced: index on traffic type
+    @@index([browser])                           // NEW: index on browser
+    @@index([operatingSystem])                   // NEW: index on operating system
+    @@index([userAgent])                         // Enhanced: index on user agent
+    @@index([gender])                            // Enhanced: index on gender
+    @@index([dataSource])                        // Enhanced: index on data source
+    @@index([callId])                            // Enhanced: index on call ID
+    @@index([leadId])                            // Enhanced: index on lead ID
+    @@index([advertiserClickId])                 // Enhanced: index on advertiser click ID
+    @@index([timestampEt])                       // Enhanced: index on timestamp ET
+    @@index([uploadDate])                        // Enhanced: index on upload date
+    @@index([uploadUser])                        // Enhanced: index on upload user
+    @@index([disposStatus])                      // Enhanced: index on dispo status
+    @@map("campaign_data")
+}
+
+// Enhanced analysis with multi-dimensional capabilities
+model Analysis {
+    id         String   @id @default(cuid())
+    uploadId   String
+    analysisType String @default("comprehensive") // comprehensive, temporal, geographic, demographic
+    status     String   @default("pending") // pending, running, completed, failed
+    
+    // Enhanced configuration
+    targetCpa              Decimal
+    minCpaImprovement      Decimal  @default(5)    // percentage
+    minVolumeCoverage      Decimal  @default(5)    // percentage
+    minSampleSize          Int      @default(50)   // minimum records for significance
+    confidenceLevel        Decimal  @default(95)   // statistical confidence level
+    
+    // Multi-dimensional analysis configuration
+    selectedDimensions     String[] // Primary dimensions to analyze
+    crossDimensions        String[] // Secondary dimensions for correlation
+    temporalGranularity    String?  // hour, day, week, month
+    geographicLevel        String?  // state, region, national
+    
+    // Advanced analysis settings
+    enableSignificanceTesting Boolean @default(true)
+    enableEffectSizeAnalysis  Boolean @default(true)
+    enableOutlierDetection    Boolean @default(true)
+    enableTrendAnalysis       Boolean @default(true)
+    
+    // Analysis metadata
+    totalSegments          Int?
+    analyzedSegments       Int?
+    significantSegments    Int?
+    totalRecommendations   Int?
+    totalInsights          Int?
+    
+    // Results storage
+    results                Json?     // Raw analysis results
+    autoInsights           Json?     // Auto-generated insights JSON
+    visualizations         Json?     // Chart configurations
+    statisticalSummary     Json?     // Statistical test results
+    recommendationsSummary Json?     // Aggregated recommendations
+    riskAssessment         Json?     // Risk analysis
+    
+    // Performance tracking
+    processingTimeMs       Int?
+    memoryUsageMb          Decimal?
+    
+    // Timestamps
+    createdAt    DateTime  @default(now())
+    startedAt    DateTime?
+    completedAt  DateTime?
+    
+    // Relations
+    upload          Upload            @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+    recommendations Recommendation[]
+    insights        Insight[]
+    
+    @@index([uploadId])
+    @@index([status])
+    @@index([analysisType])
+    @@index([completedAt])
+    @@map("analyses")
+}
+
+// Auto-generated insights
+model Insight {
+    id              String @id @default(cuid())
+    analysisId      String
+    
+    // Insight classification
+    category        String   // performance_anomaly, opportunity, trend, correlation
+    type            String   // outlier, seasonal_pattern, geographic_hotspot, keyword_opportunity
+    priority        String   // critical, high, medium, low
+    confidence      Decimal  // 0-100 confidence in insight
+    
+    // Insight content
+    title           String
+    description     String
+    explanation     String   // Why this insight matters
+    impact          String   // Expected business impact
+    
+    // Supporting data
+    affectedSegment String?  // Which segment this applies to
+    metrics         Json     // Key metrics supporting the insight
+    evidence        Json     // Statistical evidence
+    
+    // Actionability
+    isActionable    Boolean  @default(false)
+    suggestedActions String[] // Recommended actions
+    
+    // Implementation tracking
+    status          String   @default("new") // new, reviewed, implemented, dismissed
+    implementedAt   DateTime?
+    notes           String?
+    
+    createdAt DateTime @default(now())
+    
+    // Relations
+    analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+    
+    @@index([analysisId])
+    @@index([category])
+    @@index([priority])
+    @@index([confidence])
+    @@map("insights")
+}
+
+// Enhanced recommendations with advanced analytics
+model Recommendation {
+    id         String @id @default(cuid())
+    analysisId String
+    
+    // Recommendation classification
+    category            String   // bid_adjustment, budget_reallocation, targeting_optimization
+    type                String   // increase_bid, decrease_bid, pause_segment, expand_budget
+    priority            String   // critical, high, medium, low
+    
+    // Recommendation details
+    title               String
+    description         String
+    segmentDescription  String
+    implementation      String   // Step-by-step implementation guide
+    
+    // Current state metrics
+    currentCpa          Decimal
+    currentVolume       Int
+    currentConversions  Int
+    currentConversionRate Decimal?
+    
+    // Target state metrics
+    targetCpa           Decimal
+    expectedVolume      Int?
+    expectedConversions Int?
+    expectedConversionRate Decimal?
+    
+    // Adjustment details
+    bidAdjustmentPct    Decimal
+    budgetAdjustmentPct Decimal?
+    expectedCpaChange   Decimal
+    expectedImpact      String
+    
+    // Business and risk assessment
+    businessPriorityScore Decimal  // 0-100 business priority
+    riskLevel            String   // SAFE, MODERATE, HIGH_RISK, PARTNERSHIP_RISK
+    implementationDifficulty String // LOW, MEDIUM, HIGH
+    volumeCoveragePercent Decimal
+    
+    // Statistical significance
+    pValue              Decimal?    // Statistical p-value
+    confidenceInterval  Json?       // Upper and lower bounds
+    effectSize          Decimal?    // Cohen's d or similar
+    stabilityScore      Decimal?    // Temporal stability
+    sampleSize          Int?        // Sample size for this recommendation
+    
+    // Multi-dimensional context
+    affectedDimensions  String[]    // Which dimensions this affects
+    correlatedSegments  Json?       // Related segments that might be impacted
+    
+    // Implementation tracking
+    isImplemented       Boolean  @default(false)
+    implementedAt       DateTime?
+    implementationNotes String?
+    actualImpact        Json?    // Track actual vs expected results
+    
+    // Lifecycle
+    status              String   @default("active") // active, implemented, dismissed, expired
+    expiresAt           DateTime? // When this recommendation becomes stale
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    // Relations
+    analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+    
+    @@index([analysisId])
+    @@index([priority])
+    @@index([riskLevel])
+    @@index([businessPriorityScore])
+    @@index([status])
+    @@map("recommendations")
+}
+
+// Data quality tracking and validation
+model DataQualityReport {
+    id              String   @id @default(cuid())
+    uploadId        String
+    
+    // Overall quality metrics
+    overallScore    Decimal  // 0-100 overall quality score
+    totalRows       Int
+    validRows       Int
+    invalidRows     Int
+    
+    // Field-level quality
+    fieldReports    Json     // Per-field quality analysis
+    missingDataReport Json   // Missing data analysis
+    outlierReport   Json     // Outlier detection results
+    duplicateReport Json     // Duplicate detection results
+    
+    // Data profiling
+    statisticalProfile Json   // Statistical summary of numeric fields
+    categoricalProfile Json   // Distribution analysis of categorical fields
+    temporalProfile    Json   // Time series analysis
+    
+    // Issues and recommendations
+    qualityIssues   Json     // Identified data quality issues
+    recommendations String[] // Data quality improvement recommendations
+    
+    createdAt DateTime @default(now())
+    
+    // Relations
+    upload Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+    
+    @@index([uploadId])
+    @@map("data_quality_reports")
+}
+
+// Enhanced MCP Server integration tracking
+model McpIntegration {
+    id          String   @id @default(cuid())
+    serverType  String   // motherduck, pinecone, salesforce, bigquery
+    status      String   // connected, disconnected, error
+    lastSync    DateTime?
+    config      Json?
+    
+    // Integration metadata
+    syncedRecords   Int?
+    lastError       String?
+    syncFrequency   String? // hourly, daily, weekly
+    
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    
+    @@map("mcp_integrations")
+}
+

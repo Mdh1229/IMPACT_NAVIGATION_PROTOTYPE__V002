@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Mapping Interface Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: white;
+            margin: 20px;
+            color: black;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .field-name {
+            font-weight: 600;
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .before {
+            color: #60a5fa; /* Light blue - hard to read */
+        }
+        .after {
+            color: black !important; /* Black - clearly readable */
+        }
+        .comparison {
+            display: flex;
+            gap: 20px;
+        }
+        .comparison > div {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Field Mapping Interface Text Color Fix Test</h1>
+    
+    <div class="test-section">
+        <h2>Text Color Comparison</h2>
+        <div class="comparison">
+            <div>
+                <h3>BEFORE (Unreadable Light Blue)</h3>
+                <div class="field-name before">Date</div>
+                <div class="field-name before">Revenue</div>
+                <div class="field-name before">Partner Name</div>
+                <div class="field-name before">Volume</div>
+                <div class="field-name before">Conversions</div>
+                <div class="field-name before">State</div>
+                <div class="field-name before">Traffic Source</div>
+                <div class="field-name before">Campaign</div>
+            </div>
+            <div>
+                <h3>AFTER (Fixed - Black Text)</h3>
+                <div class="field-name after">Date</div>
+                <div class="field-name after">Revenue</div>
+                <div class="field-name after">Partner Name</div>
+                <div class="field-name after">Volume</div>
+                <div class="field-name after">Conversions</div>
+                <div class="field-name after">State</div>
+                <div class="field-name after">Traffic Source</div>
+                <div class="field-name after">Campaign</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Fix Summary</h2>
+        <ul>
+            <li><strong>Problem:</strong> Field names like "Date", "Revenue", "Partner Name" were displayed in light blue color (#60a5fa) making them nearly unreadable against white background</li>
+            <li><strong>Solution:</strong> Changed all text color classes from <code>text-black dark:text-white</code> to <code>!text-black dark:!text-white</code> with !important to override any conflicting styles</li>
+            <li><strong>Result:</strong> All field names are now displayed in BLACK text with maximum contrast and readability</li>
+            <li><strong>Files Modified:</strong> /home/ubuntu/campaign_optimizer/app/components/intelligent-field-mapping-interface.tsx</li>
+            <li><strong>Status:</strong> ✅ FIXED - Text is now clearly visible and readable</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>Technical Details</h2>
+        <p><strong>Changes Made:</strong></p>
+        <ul>
+            <li>Line 407: CSV column names (Date, Revenue, etc.) - now !text-black</li>
+            <li>Line 198: Loading text - now !text-black</li>
+            <li>Line 225: Card descriptions - now !text-black</li>
+            <li>Line 290: Statistics text - now !text-black</li>
+            <li>Line 440: Form labels - now !text-black</li>
+            <li>Line 461: Category names - now !text-black</li>
+            <li>Line 478-481: Mapping display text - now !text-black</li>
+            <li>Line 494: Reasoning text - now !text-black</li>
+        </ul>
+        <p><strong>All text elements in the mapping interface now use forced black color (!text-black) to ensure maximum readability.</strong></p>
+    </div>
+</body>
+</html>

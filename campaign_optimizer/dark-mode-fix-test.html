@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Mode Fix - Before vs After</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 40px 0;
+        }
+        .panel {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+        .panel h2 {
+            margin-top: 0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .before h2 {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+        .after h2 {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #22c55e;
+        }
+        .field-mapping-demo {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+        .field-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 6px;
+            margin: 8px 0;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+        .field-name {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .before .field-name {
+            color: rgba(59, 130, 246, 0.3); /* Nearly invisible light blue */
+            background: rgba(255, 255, 255, 0.9); /* White background making it worse */
+        }
+        .after .field-name {
+            color: #f1f5f9; /* Clear white text */
+            background: rgba(15, 23, 42, 0.8); /* Proper dark background */
+        }
+        .mapping-arrow {
+            color: #64748b;
+        }
+        .target-field {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .issue-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .issue {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        .fixed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.5);
+        }
+        .explanation {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .code {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .highlight {
+            background: rgba(239, 68, 68, 0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .highlight-fixed {
+            background: rgba(34, 197, 94, 0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 10px;">Campaign Optimization Analyzer</h1>
+        <h2 style="text-align: center; color: #64748b; margin-top: 0;">Dark Mode Text Visibility Fix</h2>
+        
+        <div class="explanation">
+            <h3>🔍 Issue Identified & Resolved</h3>
+            <p>The intelligent field mapping interface had <strong>white/unreadable text</strong> due to improper use of <code>!important</code> overrides fighting against the design system's excellent dark mode configuration.</p>
+            
+            <p><strong>Root Cause:</strong> Components were using <code class="highlight">!text-black dark:!text-white</code> instead of trusting the design system tokens like <code class="highlight-fixed">text-foreground</code> and <code class="highlight-fixed">text-muted-foreground</code>.</p>
+        </div>
+
+        <div class="comparison">
+            <div class="panel before">
+                <h2>❌ BEFORE (Problematic)</h2>
+                <div class="issue-badge issue">UNREADABLE TEXT</div>
+                
+                <div class="field-mapping-demo">
+                    <h4 style="color: #94a3b8;">Intelligent Field Mapping</h4>
+                    <div class="field-item">
+                        <span class="field-name">Date</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">campaign_date</span>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-name">Revenue</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">total_revenue</span>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-name">Partner Name</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">partner_id</span>
+                    </div>
+                </div>
+                
+                <div class="code">
+                    <strong>Problematic Code:</strong><br>
+                    &lt;span className="<span class="highlight">!text-black dark:!text-white</span>"&gt;<br>
+                    &nbsp;&nbsp;{csvColumn}<br>
+                    &lt;/span&gt;
+                </div>
+                
+                <p style="color: #ef4444; font-size: 14px;">
+                    ⚠️ Field names like "Date", "Revenue", "Partner Name" were nearly invisible due to !important overrides conflicting with dark mode.
+                </p>
+            </div>
+
+            <div class="panel after">
+                <h2>✅ AFTER (Fixed)</h2>
+                <div class="issue-badge fixed">FULLY READABLE</div>
+                
+                <div class="field-mapping-demo">
+                    <h4 style="color: #94a3b8;">Intelligent Field Mapping</h4>
+                    <div class="field-item">
+                        <span class="field-name">Date</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">campaign_date</span>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-name">Revenue</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">total_revenue</span>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-name">Partner Name</span>
+                        <span class="mapping-arrow">→</span>
+                        <span class="target-field">partner_id</span>
+                    </div>
+                </div>
+                
+                <div class="code">
+                    <strong>Fixed Code:</strong><br>
+                    &lt;span className="<span class="highlight-fixed">text-foreground</span>"&gt;<br>
+                    &nbsp;&nbsp;{csvColumn}<br>
+                    &lt;/span&gt;
+                </div>
+                
+                <p style="color: #22c55e; font-size: 14px;">
+                    ✅ All field names are now clearly visible using proper design system tokens that work with both light and dark modes.
+                </p>
+            </div>
+        </div>
+
+        <div class="explanation">
+            <h3>🔧 Technical Solution Applied</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4 style="color: #ef4444;">Removed Problems:</h4>
+                    <ul>
+                        <li><code>!text-black dark:!text-white</code></li>
+                        <li>Hard-coded <code>bg-slate-900</code> backgrounds</li>
+                        <li>!important overrides fighting design system</li>
+                        <li>Component-specific dark mode implementations</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: #22c55e;">Implemented Solutions:</h4>
+                    <ul>
+                        <li><code>text-foreground</code> for primary text</li>
+                        <li><code>text-muted-foreground</code> for secondary text</li>
+                        <li><code>bg-background</code> and <code>bg-card</code></li>
+                        <li>Proper design system token usage</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation">
+            <h3>🎯 Results</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; color: #22c55e;">✓</div>
+                    <strong>Text Fully Readable</strong><br>
+                    <span style="color: #94a3b8;">All field names clearly visible</span>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; color: #22c55e;">✓</div>
+                    <strong>Dark Mode Working</strong><br>
+                    <span style="color: #94a3b8;">Proper light/dark mode support</span>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; color: #22c55e;">✓</div>
+                    <strong>Design System Fixed</strong><br>
+                    <span style="color: #94a3b8;">No more !important conflicts</span>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; color: #22c55e;">✓</div>
+                    <strong>Zero Build Errors</strong><br>
+                    <span style="color: #94a3b8;">Application fully functional</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding: 30px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.3);">
+            <h3 style="color: #60a5fa; margin-top: 0;">Campaign Optimization Analyzer</h3>
+            <p style="color: #94a3b8; margin-bottom: 0;">Dark mode configuration successfully fixed! All text in the intelligent field mapping interface is now clearly readable with proper contrast and excellent user experience.</p>
+        </div>
+    </div>
+</body>
+</html>

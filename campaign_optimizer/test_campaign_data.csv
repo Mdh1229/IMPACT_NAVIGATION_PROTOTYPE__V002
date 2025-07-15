@@ -1,0 +1,12 @@
+
+date,revenue,volume,conversions,state,hour,weekday,traffic_source,creative,channel,campaign,age_group,keyword,keyword_group
+2024-01-01,1250.50,1000,45,California,14,Monday,affiliate_1,creative_a,facebook,summer_sale,25-34,running shoes,footwear
+2024-01-01,890.25,750,32,Texas,16,Monday,affiliate_2,creative_b,google,winter_promo,35-44,workout gear,fitness
+2024-01-02,1567.80,1200,58,New York,10,Tuesday,affiliate_1,creative_c,instagram,flash_sale,18-24,sneakers,footwear
+2024-01-02,2145.30,1800,89,Florida,18,Tuesday,affiliate_3,creative_a,youtube,clearance,45-54,athletic wear,clothing
+2024-01-03,987.65,800,34,Illinois,12,Wednesday,affiliate_2,creative_d,tiktok,back_to_school,25-34,sports shoes,footwear
+2024-01-03,1789.45,1500,67,California,20,Wednesday,affiliate_1,creative_b,facebook,holiday_special,35-44,fitness equipment,fitness
+2024-01-04,3245.90,2500,125,Texas,15,Thursday,affiliate_4,creative_e,google,mega_sale,18-24,running gear,sports
+2024-01-04,1456.75,1100,52,New York,11,Thursday,affiliate_2,creative_c,instagram,limited_time,45-54,workout clothes,clothing
+2024-01-05,2890.15,2200,98,Florida,17,Friday,affiliate_3,creative_a,youtube,weekend_deals,25-34,athletic shoes,footwear
+2024-01-05,1678.20,1300,61,Illinois,19,Friday,affiliate_1,creative_f,tiktok,exclusive_offer,35-44,gym accessories,fitness
